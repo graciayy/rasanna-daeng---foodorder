@@ -23,7 +23,9 @@ View your app in AI Studio: https://ai.studio/apps/eebaf7a3-aa84-4453-aaee-666ed
 
 The `Deploy to GitHub Pages` workflow builds and publishes the frontend when changes are pushed to `main`. In the repository settings, open **Pages** and set the source to **GitHub Actions**. The first deployment may take a few minutes; then open the Pages URL shown in that settings page.
 
-GitHub Pages only hosts static files. Since this app's products, sign-in, ordering, and admin features require the Express API and SQLite database, those features need the full-app deployment below and will not work on the static Pages preview.
+On GitHub Pages, the app runs in a browser-only demo mode: menu browsing, demo login/registration, cart, checkout, order history, and admin screens use temporary in-memory data. The demo state resets when the page is refreshed and is not shared between visitors. Do not treat demo orders or payment proof uploads as real transactions.
+
+For real shared orders, accounts, and persistent admin data, deploy the full app below. GitHub Pages itself cannot run Express or SQLite.
 
 ## Deploy the full app
 

@@ -4,6 +4,7 @@ import { Order } from '../types/index.ts';
 import { formatRupiah, formatDate, getOrderStatusBadge, getPaymentStatusBadge } from '../utils/format.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useCart } from '../context/CartContext.tsx';
+import { apiFetch } from '../demo/api.ts';
 
 interface OrdersHistoryPageProps {
   onSelectOrder: (order: Order) => void;
@@ -19,7 +20,7 @@ export const OrdersHistoryPage: React.FC<OrdersHistoryPageProps> = ({ onSelectOr
   const fetchOrders = () => {
     if (!token) return;
     setLoading(true);
-    fetch('/api/orders', {
+    apiFetch('/api/orders', {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => res.json())
@@ -114,7 +115,7 @@ export const OrdersHistoryPage: React.FC<OrdersHistoryPageProps> = ({ onSelectOr
                 key={ord.id}
                 onClick={async () => {
                   // Fetch fresh details with items
-                  const res = await fetch(`/api/orders/${ord.id}`, {
+                  const res = await apiFetch(`/api/orders/${ord.id}`, {
                     headers: { Authorization: `Bearer ${token}` },
                   });
                   const data = await res.json();

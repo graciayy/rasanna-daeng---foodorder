@@ -18,6 +18,7 @@ import { formatRupiah, formatDate, getOrderStatusBadge, getPaymentStatusBadge } 
 import { generateReceiptPDF } from '../utils/pdfReceipt.ts';
 import { logoUrl } from '../utils/assets.ts';
 import { useAuth } from '../context/AuthContext.tsx';
+import { apiFetch } from '../demo/api.ts';
 
 interface OrderReceiptModalProps {
   order: Order | null;
@@ -106,7 +107,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({ order, onC
     reader.onload = async () => {
       try {
         // 1. Upload file
-        const uploadRes = await fetch('/api/upload', {
+        const uploadRes = await apiFetch('/api/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dataUrl: reader.result }),
@@ -117,7 +118,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({ order, onC
         }
 
         // 2. Attach to order
-        const attachRes = await fetch(`/api/orders/${order.id}/payment-proof`, {
+        const attachRes = await apiFetch(`/api/orders/${order.id}/payment-proof`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

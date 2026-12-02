@@ -15,6 +15,7 @@ import { AboutPage } from './pages/AboutPage.tsx';
 import { AdminDashboard } from './pages/AdminDashboard.tsx';
 import { Product, Category, Order } from './types/index.ts';
 import { CheckCircle2 } from 'lucide-react';
+import { apiFetch, isPagesDemo } from './demo/api.ts';
 
 function AppContent() {
   const [currentView, setCurrentView] = useState<string>('home');
@@ -35,8 +36,8 @@ function AppContent() {
 
   const loadData = () => {
     Promise.all([
-      fetch('/api/products').then((res) => res.json()),
-      fetch('/api/categories').then((res) => res.json()),
+      apiFetch('/api/products').then((res) => res.json()),
+      apiFetch('/api/categories').then((res) => res.json()),
     ])
       .then(([prodsData, catsData]) => {
         if (prodsData.products) setProducts(prodsData.products);
@@ -61,6 +62,11 @@ function AppContent() {
       )}
 
       {/* Main Header */}
+      {isPagesDemo && (
+        <div className="bg-[#E7BA80] px-4 py-2 text-center text-xs font-medium text-[#3B1209]">
+          Mode demo GitHub Pages: alur pemesanan aktif, tetapi data hanya tersimpan sementara di tab ini.
+        </div>
+      )}
       <Header currentView={currentView} setCurrentView={setCurrentView} />
 
       {/* Main Content Area */}

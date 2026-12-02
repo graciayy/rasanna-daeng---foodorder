@@ -34,6 +34,7 @@ import {
 } from '../types/index.ts';
 import { formatRupiah, formatDate, getOrderStatusBadge, getPaymentStatusBadge } from '../utils/format.ts';
 import { logoUrl, resolveImageUrl } from '../utils/assets.ts';
+import { apiFetch } from '../demo/api.ts';
 
 interface AdminDashboardProps {
   setCurrentView: (view: string) => void;
@@ -91,13 +92,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [statsRes, ordersRes, prodsRes, catsRes, custsRes, promosRes, settingsRes] = await Promise.all([
-        fetch('/api/admin/dashboard', { headers }),
-        fetch('/api/orders', { headers }),
-        fetch('/api/products'),
-        fetch('/api/categories'),
-        fetch('/api/admin/customers', { headers }),
-        fetch('/api/promotions'),
-        fetch('/api/settings'),
+        apiFetch('/api/admin/dashboard', { headers }),
+        apiFetch('/api/orders', { headers }),
+        apiFetch('/api/products'),
+        apiFetch('/api/categories'),
+        apiFetch('/api/admin/customers', { headers }),
+        apiFetch('/api/promotions'),
+        apiFetch('/api/settings'),
       ]);
 
       const [sData, oData, pData, cData, uData, prData, settsData] = await Promise.all([
@@ -128,10 +129,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
     loadDashboardData();
   }, [token]);
 
+  const handleExportReport = async () => {
+    try {
+      const reportResponse = await apiFetch('/api/admin/reports?format=csv', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!reportResponse.ok) throw new Error('Gagal mengunduh laporan');
+      const downloadUrl = URL.createObjectURL(await reportResponse.blob());
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = 'laporan-penjualan-rasanna-daeng.csv';
+      link.click();
+      URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error('Failed to export report:', err);
+    }
+  };
+
   // Order Actions
   const handleUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
     try {
-      const res = await fetch(`/api/orders/${orderId}/status`, {
+      const res = await apiFetch(`/api/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -148,7 +166,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
         setRejectReason('');
         loadDashboardData();
         if (selectedOrder) {
-          const detailRes = await fetch(`/api/orders/${orderId}`, {
+          const detailRes = await apiFetch(`/api/orders/${orderId}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           const detailData = await detailRes.json();
@@ -163,7 +181,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
 
   const handleUpdatePaymentStatus = async (orderId: string, paymentStatus: PaymentStatus) => {
     try {
-      const res = await fetch(`/api/orders/${orderId}/payment`, {
+      const res = await apiFetch(`/api/orders/${orderId}/payment`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -174,7 +192,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
       if (res.ok) {
         loadDashboardData();
         if (selectedOrder) {
-          const detailRes = await fetch(`/api/orders/${orderId}`, {
+          const detailRes = await apiFetch(`/api/orders/${orderId}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           const detailData = await detailRes.json();
@@ -190,7 +208,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
   // Product Toggle
   const handleToggleProductAvailability = async (productId: string, currentStatus: boolean) => {
     try {
-      await fetch(`/api/products/${productId}/availability`, {
+      await apiFetch(`/api/products/${productId}/availability`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -208,7 +226,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
   const handleDeleteProduct = async (productId: string) => {
     if (!confirm('Yakin ingin menghapus produk ini dari katalog?')) return;
     try {
-      await fetch(`/api/products/${productId}`, {
+      await apiFetch(`/api/products/${productId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -235,7 +253,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
       };
 
       if (editingProduct) {
-        await fetch(`/api/products/${editingProduct.id}`, {
+        await apiFetch(`/api/products/${editingProduct.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -244,7 +262,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
           body: JSON.stringify(payload),
         });
       } else {
-        await fetch('/api/products', {
+        await apiFetch('/api/products', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -269,7 +287,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        const res = await fetch('/api/upload', {
+        const res = await apiFetch('/api/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dataUrl: reader.result }),
@@ -291,7 +309,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
     e.preventDefault();
     if (!settings) return;
     try {
-      await fetch('/api/settings', {
+      await apiFetch('/api/settings', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -627,7 +645,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
                         <td className="p-3 text-right">
                           <button
                             onClick={async () => {
-                              const res = await fetch(`/api/orders/${ord.id}`, {
+                              const res = await apiFetch(`/api/orders/${ord.id}`, {
                                 headers: { Authorization: `Bearer ${token}` },
                               });
                               const data = await res.json();
@@ -740,7 +758,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
                           <td className="p-3.5 text-right">
                             <button
                               onClick={async () => {
-                                const res = await fetch(`/api/orders/${ord.id}`, {
+                                const res = await apiFetch(`/api/orders/${ord.id}`, {
                                   headers: { Authorization: `Bearer ${token}` },
                                 });
                                 const data = await res.json();
@@ -1066,7 +1084,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
               <p className="text-xs text-[#786B63]">Ekspor seluruh riwayat pesanan ke format CSV untuk analisis spreadsheet</p>
             </div>
             <a
-              href="/api/admin/reports?format=csv"
+              href="#"
+              onClick={(event) => {
+                event.preventDefault();
+                void handleExportReport();
+              }}
               className="px-5 py-2.5 rounded-full bg-[#5B1F11] text-[#FBF6EE] hover:bg-[#3B1209] transition-colors text-xs font-semibold flex items-center gap-2 shadow-xs"
             >
               <Download className="w-4 h-4" />
@@ -1456,7 +1478,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ setCurrentView, 
               <button
                 onClick={async () => {
                   if (!catName.trim() || !catSlug.trim()) return;
-                  await fetch('/api/categories', {
+                  await apiFetch('/api/categories', {
                     method: 'POST',
                     headers: {
                       'Content-Type': 'application/json',

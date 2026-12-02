@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types/index.ts';
+import { apiFetch, isPagesDemo } from '../demo/api.ts';
 
 interface AuthContextType {
   user: User | null;
@@ -16,11 +17,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('rd_auth_token'));
+  const [token, setToken] = useState<string | null>(() => isPagesDemo ? null : localStorage.getItem('rd_auth_token'));
 
   useEffect(() => {
     if (token) {
-      fetch('/api/auth/me', {
+      apiFetch('/api/auth/me', {
         headers: { Authorization: `Bearer ${token}` },
       })
         .then((res) => res.json())
@@ -28,13 +29,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (data.user) {
             setUser(data.user);
           } else {
-            localStorage.removeItem('rd_auth_token');
+            if (!isPagesDemo) localStorage.removeItem('rd_auth_token');
             setToken(null);
             setUser(null);
           }
         })
         .catch(() => {
-          localStorage.removeItem('rd_auth_token');
+          if (!isPagesDemo) localStorage.removeItem('rd_auth_token');
           setToken(null);
           setUser(null);
         });
@@ -43,7 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password: string) => {
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -52,7 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!res.ok) {
         return { success: false, error: data.error || 'Login gagal' };
       }
-      localStorage.setItem('rd_auth_token', data.token);
+      if (!isPagesDemo) localStorage.setItem('rd_auth_token', data.token);
       setToken(data.token);
       setUser(data.user);
       return { success: true };
@@ -63,7 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = async (name: string, email: string, phone: string, password: string) => {
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await apiFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, phone, password }),
@@ -72,7 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!res.ok) {
         return { success: false, error: data.error || 'Registrasi gagal' };
       }
-      localStorage.setItem('rd_auth_token', data.token);
+      if (!isPagesDemo) localStorage.setItem('rd_auth_token', data.token);
       setToken(data.token);
       setUser(data.user);
       return { success: true };
@@ -82,7 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    localStorage.removeItem('rd_auth_token');
+    if (!isPagesDemo) localStorage.removeItem('rd_auth_token');
     setToken(null);
     setUser(null);
   };

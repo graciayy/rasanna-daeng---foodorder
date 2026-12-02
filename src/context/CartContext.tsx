@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, CartItem, Order } from '../types/index.ts';
+import { apiFetch, isPagesDemo } from '../demo/api.ts';
 
 interface CartContextType {
   items: CartItem[];
@@ -35,6 +36,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
+    if (isPagesDemo) return [];
     try {
       const saved = localStorage.getItem('rd_cart_items');
       return saved ? JSON.parse(saved) : [];
@@ -53,7 +55,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [quickToast, setQuickToast] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('rd_cart_items', JSON.stringify(items));
+    if (!isPagesDemo) localStorage.setItem('rd_cart_items', JSON.stringify(items));
   }, [items]);
 
   const showToast = (message: string | null) => {
@@ -125,7 +127,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Masukkan kode voucher' };
     }
     try {
-      const res = await fetch('/api/promotions/verify', {
+      const res = await apiFetch('/api/promotions/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: code.trim(), subtotal }),

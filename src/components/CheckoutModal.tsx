@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { ServiceType, PaymentMethod, RestaurantTable } from '../types/index.ts';
 import { formatRupiah } from '../utils/format.ts';
+import { apiFetch } from '../demo/api.ts';
 
 export const CheckoutModal: React.FC = () => {
   const {
@@ -44,7 +45,7 @@ export const CheckoutModal: React.FC = () => {
   useEffect(() => {
     if (isCheckoutOpen) {
       setLoadingTables(true);
-      fetch('/api/tables')
+      apiFetch('/api/tables')
         .then((res) => res.json())
         .then((data) => {
           if (data.tables && data.tables.length > 0) {
@@ -92,7 +93,7 @@ export const CheckoutModal: React.FC = () => {
         })),
       };
 
-      const res = await fetch('/api/orders', {
+      const res = await apiFetch('/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -109,7 +110,7 @@ export const CheckoutModal: React.FC = () => {
       }
 
       // Fetch the full order details for the receipt
-      const orderDetailRes = await fetch(`/api/orders/${data.order.id}`, {
+      const orderDetailRes = await apiFetch(`/api/orders/${data.order.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const orderDetailData = await orderDetailRes.json();
